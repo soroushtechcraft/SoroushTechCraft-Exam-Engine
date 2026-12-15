@@ -66,7 +66,7 @@ try {
         $stmt->execute(['slug'=>$slug]); $exam = $stmt->fetch();
         if (!$exam) { http_response_code(404); echo '<section class="panel"><h1>آزمون پیدا نشد</h1></section>'; }
         else {
-            $stmt = $pdo->prepare('SELECT id,question_text,options_json FROM questions WHERE exam_id = :id ORDER BY position,id');
+            $stmt = $pdo->prepare('SELECT id,question_text,options_json,source_title FROM questions WHERE exam_id = :id ORDER BY position,id');
             $stmt->execute(['id'=>$exam['id']]); $questions = $stmt->fetchAll();
             echo '<section class="panel"><span class="eyebrow">ONLINE EXAMINATION</span><h1>'.e((string)$exam['title']).'</h1><p>'.e((string)($exam['description'] ?? '')).'</p><p class="meta">تعداد سؤال: '.count($questions).' · مدت آزمون: '.e((string)$exam['duration_minutes']).' دقیقه</p>';
             if (!$questions) echo '<p>هنوز سؤالی برای این آزمون ثبت نشده است.</p>';
@@ -77,6 +77,7 @@ try {
                     if (!is_array($options)) $options = [];
                     echo '<fieldset><legend>سؤال '.($i+1).'</legend><p>'.e((string)$question['question_text']).'</p>';
                     foreach ($options as $key=>$label) echo '<label class="option"><input type="radio" name="answers['.e((string)$question['id']).']" value="'.e((string)$key).'"> <span>'.e((string)$key).'. '.e((string)$label).'</span></label>';
+                    if (!empty($question['source_title'])) echo '<small class="source">منبع: '.e((string)$question['source_title']).'</small>';
                     echo '</fieldset>';
                 }
                 echo '<button class="button" type="submit">ثبت پاسخ‌ها و مشاهده نتیجه</button></form>';
