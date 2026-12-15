@@ -9,3 +9,5 @@ jobs:
         with:
           php-version: '8.2'
       - run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Validate ICDL content package
+        run: php tests/content-package.php
