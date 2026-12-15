@@ -51,12 +51,12 @@ try {
         $stmt = $pdo->prepare("SELECT id,started_at,status FROM attempts WHERE id=:attempt AND exam_id=:exam AND session_hash=:session AND status='in_progress' LIMIT 1");
         $stmt->execute(['attempt'=>$attemptId,'exam'=>$examId,'session'=>$sessionHash]); $attempt = $stmt->fetch();
         if (!$attempt) { http_response_code(403); exit('This attempt is invalid, expired or already submitted.'); }
-        $elapsed = time() - strtotime((string)$attempt['started_at']);
+        $elapsed = time() - strtotime((string)$attempt['started_at'].' UTC');
         if ($elapsed > ((int)$exam['duration_minutes'] * 60 + 10)) {
             $expired = $pdo->prepare("UPDATE attempts SET status='expired' WHERE id=:id AND status='in_progress'");
             $expired->execute(['id'=>$attemptId]); http_response_code(403); exit('The exam time has expired.');
         }
-        $stmt = $pdo->prepare('SELECT id,question_text,options_json,correct_option,explanation,source_title FROM questions WHERE exam_id = :id ORDER BY position,id');
+        $stmt = $pdo->prepare('SELECT id,question_text,options_json,correct_option,explanation,source_title,source_url FROM questions WHERE exam_id = :id ORDER BY position,id');
         $stmt->execute(['id'=>$examId]); $keys = $stmt->fetchAll();
         $answers = isset($_POST['answers']) && is_array($_POST['answers']) ? $_POST['answers'] : [];
         $cleanAnswers = []; $score = 0;
@@ -76,7 +76,7 @@ try {
             $correct = (string)$key['correct_option'];
             echo '<fieldset><legend>سؤال '.($i+1).'</legend><p>'.e((string)$key['question_text']).'</p><p>پاسخ شما: '.e($given !== '' ? $given : 'بدون پاسخ').' · پاسخ صحیح: <strong>'.e($correct).'</strong></p>';
             if (!empty($key['explanation'])) echo '<p>'.e((string)$key['explanation']).'</p>';
-            if (!empty($key['source_title'])) echo '<small class="source">منبع: '.e((string)$key['source_title']).'</small>';
+            if (!empty($key['source_title'])) { echo '<small class="source">منبع: '.e((string)$key['source_title']); if (!empty($key['source_url']) && filter_var($key['source_url'], FILTER_VALIDATE_URL)) echo ' · <a href="'.e((string)$key['source_url']).'" target="_blank" rel="noopener noreferrer">مشاهده منبع</a>'; echo '</small>'; }
             echo '</fieldset>';
         }
         echo '<a class="button" href="./">بازگشت به آزمون‌ها</a></section>';
@@ -95,7 +95,7 @@ try {
             $attemptId = 0;
             if ($questions) {
                 $sessionHash = hash('sha256', session_id());
-                $start = $pdo->prepare("INSERT INTO attempts(exam_id,started_at,answers_json,total_questions,status,session_hash) VALUES(:exam,NOW(),'{}',:total,'in_progress',:session)");
+                $start = $pdo->prepare("INSERT INTO attempts(exam_id,started_at,answers_json,total_questions,status,session_hash) VALUES(:exam,UTC_TIMESTAMP(),'{}',:total,'in_progress',:session)");
                 $start->execute(['exam'=>$exam['id'],'total'=>count($questions),'session'=>$sessionHash]);
                 $attemptId = (int)$pdo->lastInsertId();
             }
