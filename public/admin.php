@@ -30,7 +30,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $title=trim((string)($_POST['title']??''));$slug=strtolower(trim((string)($_POST['slug']??'')));
   $slug=preg_replace('/[^a-z0-9-]+/','-',$slug)??'';$slug=trim($slug,'-');
   $duration=max(1,min(240,(int)($_POST['duration']??20)));$description=trim((string)($_POST['description']??''));
-  $rows=json_decode((string)($_POST['questions_json']??''),true);
+  $rows=json_decode((string)($_POST['questions_json']??''),true);$packageSourceUrl=null;if(is_array($rows)&&isset($rows['questions'])&&is_array($rows['questions'])){$packageSourceUrl=isset($rows['source']['url'])?(string)$rows['source']['url']:null;$rows=$rows['questions'];}
   if($title===''||$slug===''||!is_array($rows)||count($rows)<1||count($rows)>500){$error='عنوان، شناسه انگلیسی و آرایه معتبر سؤالات الزامی است.';}
   else{
    $valid=[];foreach($rows as $row){if(!is_array($row)||!isset($row['question'],$row['options'],$row['answer'])||!is_array($row['options']))continue;$opts=[];foreach(['A','B','C','D'] as $k)if(isset($row['options'][$k]))$opts[$k]=trim((string)$row['options'][$k]);$ans=strtoupper((string)$row['answer']);if(trim((string)$row['question'])!==''&&count($opts)>=2&&isset($opts[$ans]))$valid[]=['question'=>trim((string)$row['question']),'options'=>$opts,'answer'=>$ans,'explanation'=>$row['explanation']??null,'source'=>$row['source']??null];}
@@ -38,7 +38,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    else{try{$pdo->beginTransaction();if($id){$stmt=$pdo->prepare('UPDATE exams SET title=:title,slug=:slug,description=:description,duration_minutes=:duration,is_published=:published WHERE id=:id');$stmt->execute(['title'=>$title,'slug'=>$slug,'description'=>$description,'duration'=>$duration,'published'=>isset($_POST['published'])?1:0,'id'=>$id]);$del=$pdo->prepare('DELETE FROM questions WHERE exam_id=:id');$del->execute(['id'=>$id]);}
     else{$stmt=$pdo->prepare('INSERT INTO exams(title,slug,description,duration_minutes,is_published,created_by) VALUES(:title,:slug,:description,:duration,:published,:uid)');$stmt->execute(['title'=>$title,'slug'=>$slug,'description'=>$description,'duration'=>$duration,'published'=>isset($_POST['published'])?1:0,'uid'=>$_SESSION['user_id']]);$id=(int)$pdo->lastInsertId();}
     $ins=$pdo->prepare('INSERT INTO questions(exam_id,question_text,options_json,correct_option,explanation,source_title,source_url,position) VALUES(:id,:q,:opts,:ans,:exp,:source,:url,:pos)');
-    foreach($valid as $i=>$q)$ins->execute(['id'=>$id,'q'=>$q['question'],'opts'=>json_encode($q['options'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),'ans'=>$q['answer'],'exp'=>$q['explanation'],'source'=>$q['source'],'url'=>'https://www.asrenokhbegan.com/a007/ex_lessons.php?id=32&name=ICDL','pos'=>$i+1]);
+    foreach($valid as $i=>$q){$sourceUrl=filter_var((string)($q['source_url']??$packageSourceUrl??''),FILTER_VALIDATE_URL)?:null;$ins->execute(['id'=>$id,'q'=>$q['question'],'opts'=>json_encode($q['options'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),'ans'=>$q['answer'],'exp'=>$q['explanation'],'source'=>$q['source'],'url'=>$sourceUrl,'pos'=>$i+1]);}
     $pdo->commit();header('Location: admin.php?saved=1');exit;
    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();$error='ذخیره انجام نشد؛ شناسه آزمون باید یکتا باشد.';error_log('[SCT admin] '.$e->getMessage());}}
   }
