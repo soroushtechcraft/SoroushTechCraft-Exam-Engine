@@ -30,7 +30,7 @@ function db(array $config): PDO {
     return $pdo;
 }
 function page_start(string $title): void {
-    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.e($title).' · SoroushTechCraft</title><link rel="stylesheet" href="assets/app.css"></head><body><main class="shell"><header class="top"><a class="brand" href="./">SOROUSH TECH CRAFT <small>EXAM ENGINE</small></a><span class="tag">آزمون آنلاین</span></header>';
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.e($title).' · SoroushTechCraft</title><link rel="stylesheet" href="assets/app.css"></head><body><main class="shell"><header class="top"><a class="brand" href="./">SOROUSH TECH CRAFT <small>EXAM ENGINE</small></a><span class="tag">آزمون آنلاین · <a href="admin.php">مدیریت</a></span></header>';
 }
 function page_end(): void {
     echo '<footer>Powered by <a href="https://soroushtechcraft.ir/" target="_blank" rel="noopener noreferrer">SoroushTechCraft</a></footer></main></body></html>';
