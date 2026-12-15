@@ -2,3 +2,5 @@
 .source{display:block;color:var(--muted);font-size:12px;margin-top:12px}
 
 .exam-clock{position:sticky;top:8px;z-index:2;display:inline-flex;gap:12px;padding:10px 16px;margin:12px 0;background:#0d1b12;border:1px solid var(--line);border-radius:12px;color:var(--muted)}.exam-clock strong{color:var(--green);font-variant-numeric:tabular-nums}
+
+.panel table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.panel th,.panel td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.panel th{color:var(--green);font-size:13px}.panel td{color:var(--text);font-size:13px}
