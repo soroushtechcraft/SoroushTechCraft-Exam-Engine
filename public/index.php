@@ -102,7 +102,7 @@ try {
             echo '<section class="panel"><span class="eyebrow">ONLINE EXAMINATION</span><h1>'.e((string)$exam['title']).'</h1><p>'.e((string)($exam['description'] ?? '')).'</p><p class="meta">تعداد سؤال: '.count($questions).' · مدت آزمون: '.e((string)$exam['duration_minutes']).' دقیقه</p>';
             if (!$questions) echo '<p>هنوز سؤالی برای این آزمون ثبت نشده است.</p>';
             else {
-                echo '<div class="exam-clock" data-seconds="'.e((string)((int)$exam['duration_minutes']*60)).'">زمان باقی‌مانده: <strong data-clock></strong></div><form method="post" data-exam-form><input type="hidden" name="action" value="submit"><input type="hidden" name="exam_id" value="'.e((string)$exam['id']).'"><input type="hidden" name="attempt_id" value="'.e((string)$attemptId).'"><input type="hidden" name="csrf" value="'.e((string)$_SESSION['csrf']).'">
+                echo '<div class="exam-clock" data-seconds="'.e((string)((int)$exam['duration_minutes']*60)).'">زمان باقی‌مانده: <strong data-clock></strong></div><form method="post" data-exam-form><input type="hidden" name="action" value="submit"><input type="hidden" name="exam_id" value="'.e((string)$exam['id']).'"><input type="hidden" name="attempt_id" value="'.e((string)$attemptId).'"><input type="hidden" name="csrf" value="'.e((string)$_SESSION['csrf']).'">';
                 foreach ($questions as $i=>$question) {
                     $options = json_decode((string)$question['options_json'], true);
                     if (!is_array($options)) $options = [];
