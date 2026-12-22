@@ -2,7 +2,7 @@
 
 Self-hosted examination platform by **SoroushTechCraft**.
 
-[فارسی](#فارسی) · [English](#english) · [Русский](#русский)
+[فارسی](README.fa.md) · [English](README.md) · [Русский](README.ru.md)
 
 ## فارسی
 هسته مستقل آزمون آنلاین برای وب‌سایت‌های آموزشی؛ طراحی‌شده برای نصب روی هاست‌های PHP و پایگاه داده MySQL/MariaDB و توسعه به‌عنوان موتور مشترک محصولات SoroushTechCraft.
